@@ -8,7 +8,7 @@
 */
 (function () {
   // Apps Script web app URL (the /exec link). Empty = keep events queued until it is set.
-  const ENDPOINT = "";
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbwvMwh0k9FUjVqZOpxyPrOmHKUm0FiK7I16ZhTxq_6xwJUY9KryamdlhCXiKqHkglvU/exec";
 
   const QK = "ys-sync-q", DK = "ys-device", OK = "ys-sync-open";
   const ls = {
