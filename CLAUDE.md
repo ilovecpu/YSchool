@@ -31,6 +31,21 @@ its own folder next to `periodic-table/`, plus a link in `index.html`.
 3. Next subjects: wait for DJ to say which ones. Reuse the same pattern (stages, quiz/test,
    spaced repetition, football cards and pack opening).
 
+## Parent tracking (secret from Yeon-Sung)
+DJ wants to see whether Yeon-Sung studied in the morning / afternoon, **without Yeon-Sung knowing**.
+Never add anything visible about this to the kid apps (no UI, no text, no links to DJ Hub).
+- `ys-sync.js` (repo root, shared by every subject): `YSync.log(type, data)` queues events in
+  localStorage `ys-sync-q` and POSTs them (`no-cors`, text/plain) to `ENDPOINT` (Apps Script /exec URL).
+  Works offline; the server ignores ids it already has. `YSync.opened()` logs an "open" at most every 20 min.
+  If `ENDPOINT` is empty, events stay queued (max 500) until it is set.
+- Element Quest logs: every finished game via `resultScreen()` → `syncGame()` (quiz/train/place/test),
+  early quits of quiz/test (`done:false`), and Learn sessions (`type:"learn"`).
+- **New subject checklist:** `<script src="../ys-sync.js">`, set `YSync.app={app,subject}`, call `YSync.opened()`,
+  log each finished game with `{mode,stage,title,score,total,secs,xp,done,extra}`, and add `../ys-sync.js`
+  to that subject's `sw.js` cache list.
+- Backend: Google Sheet + Apps Script (`apps-script/Code.gs` in `ilovecpu/djhub`), PIN-protected GET.
+- Dashboard: `github.com/ilovecpu/djhub` → `https://ilovecpu.github.io/djhub/` (Korean UI, PIN).
+
 ## Element Quest: how the code is organised (`periodic-table/index.html`)
 - **Data:** `RAW` holds 118 elements as `Sym Name Mass` joined with `|`. Masses use current IUPAC
   values (V 50.942, Zn 65.38, Ge 72.630, Se 78.971, Mo 95.95, Yb 173.05, Mt [278]).
