@@ -664,10 +664,26 @@ function settings(){
    <div><span>Total XP</span><b>${S.xp}</b></div>
   </div>
   <div class="tip">📱 <b>Add to Home Screen</b>: in Safari tap Share → “Add to Home Screen”. Then it works offline on the train too.</div>
-  <button class="btn" style="width:100%;margin-top:20px;background:#5a1f2b" id="rst">Reset all progress</button>
+  <h2 style="margin-top:22px">Start again</h2>
+  <div class="list">
+   <div><select id="rstage" style="flex:1;font-size:15px;padding:8px;border-radius:10px;background:#1f3866;color:#fff;border:0">
+     ${STAGES.map((st,j)=>`<option value="${j}">Stage ${st.id} · ${st.title}</option>`).join("")}</select>
+     <button class="back" id="rsts">Reset stage</button></div>
+  </div>
+  <div class="muted small" style="margin-top:6px">Clears the stars and card levels for that stage's elements.</div>
+  <button class="btn" style="width:100%;margin-top:16px;background:#5a1f2b" id="rst">Reset all progress</button>
   <div class="foot"><a class="link" href="../">← YSchool</a></div>`;
   $("#snd").onclick=()=>{S.sound=!S.sound;save();settings()};
-  $("#rst").onclick=()=>{if(confirm("Delete ALL progress? This can't be undone.")){localStorage.removeItem(KEY);S=load();home()}};
+  const syncReset=(mode,stage)=>{ if(window.YSync) YSync.log("reset",{mode,stage:stage||null,title:mode==="all"?"Reset all":`Reset stage ${stage}`,
+    extra:{xpBefore:S.xp,masteredBefore:masteredCount(),starsBefore:Object.values(S.stars).reduce((a,b)=>a+b,0)}}); };
+  $("#rsts").onclick=()=>{ const j=+$("#rstage").value, st=STAGES[j];
+    if(!confirm(`Reset Stage ${st.id} (${st.title})?\nStars and card levels for these elements go back to zero.`)) return;
+    syncReset("stage",st.id);
+    st.pool.forEach(z=>{delete S.m[z]}); delete S.stars[st.id]; if(S.best) delete S.best[st.id];
+    save(); toast(`Stage ${st.id} reset`); settings(); };
+  $("#rst").onclick=()=>{ const a=prompt("This deletes ALL progress, stars and cards. It can't be undone.\nType RESET to confirm.");
+    if(a===null) return; if(a.trim().toUpperCase()!=="RESET"){ toast("Not reset"); return; }
+    syncReset("all"); localStorage.removeItem(KEY); S=load(); home(); };
 }
 
 /* ============ START ============ */
