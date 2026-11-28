@@ -60,6 +60,13 @@ Never add anything visible about this to the kid apps (no UI, no text, no links 
 - **Modes per stage:** Learn (flip cards) · Quiz (10 multiple-choice questions, 10s timer bar, combo
   multiplier, XP) · Place it (tap the empty cell in a mini table) · Test (typed answers, no timer,
   saved to the score history). Plus **Morning Train Run** on Home (due reviews + new elements, max 15).
+- **Final Quest** (`finalIntro()` / `finalQuest()` / `award()`): button on Home, always available. All 118 in random order,
+  typed answers (same 3 question types as Test), no timer, **one wrong answer ends the run**. 118/118 → award certificate
+  ("Periodic Table Champion · Yeon-Sung", "Show this screen to Dad"), confetti, +1000 XP. State in `S.final`
+  `{tries,best,won,wins,time}`. Logged as `mode:"final"` with `extra.won/failedOn/given/answer`; DJ Hub shows attempts,
+  best run and a gold banner on success (DJ gives a real-world award).
+- **Reset** (Settings → Start again): one stage (clears that pool's `S.m` + stars) or everything (type RESET).
+  Both are logged as `type:"reset"` and flagged in DJ Hub.
 - **Progress:** `localStorage` key `ys-elements-v1`, holding `{xp, m:{z:{b,t,c,w}}, stars, streak, lastDay, history, sound}`.
   `b` = Leitner box 0–5 (correct → +1, wrong → −2, min 1); review intervals are `INTERVAL`;
   mastered = b ≥ 4.

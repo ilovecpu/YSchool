@@ -102,6 +102,15 @@ h1{font-size:22px} h2{font-size:18px;margin:18px 0 10px} .muted{color:var(--mute
 .list div:last-child{border:0}
 .modal{position:fixed;inset:0;background:rgba(5,10,25,.75);display:grid;place-items:center;z-index:50;padding:20px}
 .modal .card-wrap{height:auto}
+.final-btn{background:linear-gradient(135deg,#ffe066,#f4a100 55%,#c46a00);box-shadow:0 6px 0 #7a4300;position:relative;overflow:hidden}
+.final-btn.won{background:linear-gradient(135deg,#fff6c2,#ffd54a 45%,#e0a100);box-shadow:0 6px 0 #8a6a00}
+.cert{margin:6px auto 14px;max-width:360px;border-radius:20px;padding:22px 18px;text-align:center;color:#2a1a05;
+  background:linear-gradient(160deg,#fff8d6,#ffd54a 55%,#e0a100);border:4px solid #fff3b0;box-shadow:0 0 0 3px #b8860b,0 14px 40px #0008;position:relative;overflow:hidden}
+.cert:after{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,#fff9 50%,transparent 60%);animation:shine 2.6s infinite}
+.cert .tr{font-size:72px;line-height:1} .cert h1{font-size:24px;letter-spacing:1px;margin:6px 0 2px} .cert .who{font-size:30px;font-weight:900;margin:10px 0 4px}
+.cert .ln{font-size:14px;font-weight:600;opacity:.85} .cert .dt{font-size:12px;margin-top:12px;opacity:.75}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--accent);color:#1b1300;padding:10px 18px;border-radius:30px;font-weight:800;z-index:60;animation:pop .4s}
 /* ===== Football cards ===== */
 .fc{width:var(--w);height:calc(var(--w)*1.5);font-size:calc(var(--w)/10);position:relative;flex:none;overflow:hidden;
@@ -327,6 +336,7 @@ function home(){
   <button class="btn" style="width:100%;display:block;margin-bottom:8px;background:linear-gradient(135deg,#f5d05a,#b8860b);color:#2a1a05" onclick="album()">🃏 My Cards<small style="color:#4a3405">${118-EL.filter(e=>tierOf(e.z)==="none").length}/118 collected · ${EL.filter(e=>tierOf(e.z)==="legend").length} legends</small></button>
   <div class="row"><button class="btn" onclick="tableView()">🧪 My Table<small>see what you know</small></button>
   <button class="btn" onclick="historyView()">📈 Test Scores<small>${S.history.length} tests taken</small></button></div>
+  <button class="big final-btn ${S.final&&S.final.won?"won":""}" onclick="finalIntro()">${S.final&&S.final.won?"🏆 Champion · Final Quest":"🏆 Final Quest"}<small>${S.final&&S.final.won?"All 118, no mistakes ✓ · tap to see your award":"All 118 elements · one mistake and you're out"}</small></button>
   <h2>Stages</h2>
   ${STAGES.map((st,i)=>{const u=stageUnlocked(i);return `
    <button class="stage ${u?"":"locked"}" onclick="${u?`stageView(${i})`:`toast('🔒 Get 1★ in the stage before')`}">
@@ -601,6 +611,94 @@ function test(i){
   show();
 }
 const confirmQuit=()=>window.confirm("Stop the test? It won't be saved.");
+
+/* ============ FINAL QUEST (all 118, one mistake = out) ============ */
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtTime=s=>`${Math.floor(s/60)} min ${s%60} s`;
+function finalIntro(){
+  const F=S.final||{};
+  app.innerHTML=`
+  <div class="top"><button class="back" onclick="home()">← Home</button><b>🏆 Final Quest</b><span></span></div>
+  <div class="result"><div style="font-size:64px">🏆</div><h1>Final Quest</h1>
+   <div class="muted" style="margin:8px 0 14px;line-height:1.5">All <b>118</b> elements, in random order. Type every answer.<br>
+   <b style="color:var(--bad)">One mistake and the run is over.</b><br>No timer. Take your time.</div></div>
+  <div class="list"><div><span>Attempts</span><b>${F.tries||0}</b></div><div><span>Best run</span><b>${F.best||0} / 118</b></div>
+   ${F.won?`<div><span>Champion since</span><b>${new Date(F.won).toLocaleDateString("en-GB")}</b></div>`:""}</div>
+  <div class="tip">💡 Go for it when you think you know them all. Check <b>My Table</b> first: everything should be green!</div>
+  <button class="big final-btn" id="go">${F.won?"Play the Final Quest again":"Start the Final Quest"}</button>
+  ${F.won?`<button class="btn" style="width:100%" id="aw">🏅 See my award</button>`:""}`;
+  $("#go").onclick=finalQuest;
+  if(F.won) $("#aw").onclick=()=>award(F.time||0,false);
+}
+function finalQuest(){
+  const qs=shuffle(range(1,118)).map(z=>{const e=byZ(z),t=Math.floor(Math.random()*3);
+    if(t===0) return {z,label:"Type the symbol for",main:e.name,check:a=>norm(a)===e.sym.toLowerCase(),answer:e.sym};
+    if(t===1) return {z,label:"Type the name of",main:e.sym,check:a=>sameName(a,e.name),answer:e.name};
+    return {z,label:"Type the symbol of element number",main:e.z,check:a=>norm(a)===e.sym.toLowerCase(),answer:e.sym};});
+  S.final=Object.assign({tries:0,best:0,won:null,wins:0,time:0},S.final||{}); S.final.tries++; save();
+  startSession("final",null); let k=0, over=false;
+  const show=()=>{
+    if(k>=qs.length) return finish(true);
+    const q=qs[k];
+    app.innerHTML=`
+    <div class="top"><button class="back" id="quit">✕</button><b>🏆 Final Quest</b><span class="muted">${k+1} / 118</span></div>
+    <div class="bar" style="margin-bottom:14px"><i style="width:${k/118*100}%"></i></div>
+    <div class="q"><div class="label">${q.label}</div><div class="main ${String(q.main).length<=3?"sym":""}">${q.main}</div></div>
+    <form class="typein" id="f"><input id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="your answer"><button>OK</button></form>
+    <div class="feedback" id="fb"></div>
+    <div class="muted small" style="text-align:center;margin-top:8px">🔥 ${k} in a row · one mistake ends the run</div>`;
+    $("#quit").onclick=()=>{ if(confirm("Give up this run? It counts as an attempt.")) finish(false,null,true) };
+    const inp=$("#ans"); setTimeout(()=>inp.focus(),50); let done=false;
+    $("#f").onsubmit=ev=>{ ev.preventDefault(); if(done||over||!inp.value.trim()) return; done=true; inp.disabled=true;
+      const given=inp.value.trim();
+      if(q.check(given)){ mark(q.z,true); beep("good"); $("#fb").innerHTML=`<b style="color:var(--good)">✓</b> ${q.answer}`; setTimeout(()=>{k++;show()},450); }
+      else { mark(q.z,false); beep("bad"); $(".q").classList.add("shake"); setTimeout(()=>finish(false,{q,given}),500); }
+    };
+  };
+  const finish=(won,miss,quit)=>{
+    if(over) return; over=true;
+    const score=k, prevBest=S.final.best||0, secs=secsSince(SESSION.t0);
+    S.final.best=Math.max(prevBest,score);
+    if(won){ S.final.won=S.final.won||new Date().toISOString(); S.final.wins=(S.final.wins||0)+1;
+      S.final.time=S.final.time?Math.min(S.final.time,secs):secs; S.xp+=1000; }
+    touchStreak(); save();
+    if(window.YSync) YSync.log("game",{mode:"final",stage:null,title:"Final Quest",score,total:118,pct:Math.round(score/118*100),
+      secs,xp:won?1000:0,done:!quit,extra:{won:!!won,quit:!!quit,failedOn:miss?byZ(miss.q.z).sym:null,given:miss?miss.given:null,
+      answer:miss?miss.q.answer:null,tries:S.final.tries,best:S.final.best,mastered:masteredCount(),streak:S.streak,xpTotal:S.xp}});
+    if(won) return award(secs,true);
+    if(quit) return finalIntro();
+    const e=byZ(miss.q.z);
+    app.innerHTML=`
+    <div class="result"><div style="font-size:56px">💥</div><h1>Out at ${score+1} / 118</h1>
+     <div class="muted" style="margin-top:8px">${miss.q.label} <b>${miss.q.main}</b></div>
+     <div style="margin:10px 0;font-size:17px">You typed <b style="color:var(--bad)">${escH(miss.given)}</b><br>Answer: <b style="color:var(--good)">${miss.q.answer}</b></div>
+     <div class="score">${score}</div><div class="muted">in a row${score>prevBest&&score>0?" · 🎉 new best!":""} · best ${S.final.best} / 118</div></div>
+    ${e.hint?`<div class="tip">💡 ${e.sym} · ${e.name}: ${e.hint}</div>`:""}
+    <div class="row" style="margin-top:12px"><button class="btn" id="ex">Home</button><button class="btn primary" id="ag">Try again</button></div>`;
+    $("#ex").onclick=home; $("#ag").onclick=finalIntro;
+  };
+  show();
+}
+function confetti(){
+  const c=["#ffd54a","#ff5d73","#2ec27e","#4ea8ff","#fff","#fb8500"];
+  for(let i=0;i<90;i++){ const d=document.createElement("div"); d.className="confetti";
+    d.style.left=Math.random()*100+"vw"; d.style.background=c[i%c.length];
+    d.style.animationDuration=(2.5+Math.random()*2.5)+"s"; d.style.animationDelay=Math.random()*1.2+"s";
+    document.body.appendChild(d); setTimeout(()=>d.remove(),6500); }
+}
+function award(secs,fresh){
+  const F=S.final||{};
+  app.innerHTML=`
+  <div class="top"><button class="back" onclick="home()">← Home</button><b>🏅 Award</b><span></span></div>
+  <div class="cert"><div class="tr">🏆</div><h1>PERIODIC TABLE<br>CHAMPION</h1>
+   <div class="ln">This award goes to</div><div class="who">Yeon-Sung</div>
+   <div class="ln">All 118 elements · no mistakes${secs?` · ${fmtTime(secs)}`:""}</div>
+   <div class="dt">Element Quest · YSchool · ${new Date(F.won||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</div></div>
+  ${fresh?`<div class="result"><div class="score" style="font-size:44px">118 / 118</div><div style="color:var(--accent);font-weight:800">+1000 XP · Legendary!</div></div>`:""}
+  <div class="tip">📸 Show this screen to Dad to claim your award!</div>
+  <button class="big final-btn" onclick="home()">Done</button>`;
+  if(fresh){ beep("win"); confetti(); setTimeout(()=>beep("win"),700); }
+}
 
 /* ============ MY TABLE ============ */
 function tableView(){
