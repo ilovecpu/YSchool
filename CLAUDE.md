@@ -27,7 +27,7 @@ its own folder next to `periodic-table/`, plus a link in `index.html`.
 ## Open issues / TODO
 1. Check the phone URL on Yeon-Sung's phone and re-add it to the Home Screen (the old
    `ilovecpu.github.io/YS/...` install keeps its own progress; progress does not carry over between URLs).
-2. Decide whether to delete `YSchool/` from `ilovecpu/YS` (ask DJ first).
+2. The old `YSchool/` folder in `ilovecpu/YS` stays as is (DJ decided 2026-11-28). Don't delete it.
 3. Next subjects: wait for DJ to say which ones. Reuse the same pattern (stages, quiz/test,
    spaced repetition, football cards and pack opening).
 
