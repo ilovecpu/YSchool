@@ -12,6 +12,7 @@ Learning games for Yeon-Sung — made to play on the phone on the morning train.
   Each stage has **📖 Learn**, **🎮 Quiz**, **🧩 Place it** and **📝 Test**.
 - **Stars** — ★ 60%+ · ★★ 80%+ · ★★★ 100% in the Test. 1★ unlocks the next stage.
 - **Spaced repetition** — every element has a memory level (0–5). Wrong answers come back sooner.
+- **🃏 Football cards** — every element is a collectable card (Bronze → Silver → Gold → Legend) that upgrades as it's learned. Every game ends with a pack opening. Positions match chemistry: noble gases = GK (never react), halogens = ST (very reactive), alkali metals = wingers…
 - **🧪 My Table** — the whole table coloured by how well each element is known.
 - Works **offline** once opened (add it to the Home Screen). Progress is saved on the phone.
 

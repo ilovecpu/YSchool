@@ -102,6 +102,42 @@ h1{font-size:22px} h2{font-size:18px;margin:18px 0 10px} .muted{color:var(--mute
 .modal{position:fixed;inset:0;background:rgba(5,10,25,.75);display:grid;place-items:center;z-index:50;padding:20px}
 .modal .card-wrap{height:auto}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--accent);color:#1b1300;padding:10px 18px;border-radius:30px;font-weight:800;z-index:60;animation:pop .4s}
+/* ===== Football cards ===== */
+.fc{width:var(--w);height:calc(var(--w)*1.5);font-size:calc(var(--w)/10);position:relative;flex:none;overflow:hidden;
+  clip-path:polygon(14% 0,86% 0,100% 7%,100% 88%,50% 100%,0 88%,0 7%);padding:.9em .7em 1.6em;
+  display:flex;flex-direction:column;align-items:center;color:#2a1a05;text-align:center}
+.t-bronze{background:linear-gradient(155deg,#f3c9a2 0%,#c98250 45%,#7e4a2a 100%)}
+.t-silver{background:linear-gradient(155deg,#ffffff 0%,#cfd6de 45%,#8995a4 100%)}
+.t-gold{background:linear-gradient(155deg,#fff7c9 0%,#f5d05a 45%,#b8860b 100%)}
+.t-legend{background:linear-gradient(155deg,#6a35d0 0%,#2a0f5e 50%,#0d0526 100%);color:#ffe28a}
+.t-none{background:linear-gradient(155deg,#33476e,#1b2947);color:#7f93ba}
+.t-gold::after,.t-legend::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%);
+  animation:shine 3.2s infinite;pointer-events:none}
+@keyframes shine{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
+.fc .rt{position:absolute;left:.85em;top:1.1em;display:flex;flex-direction:column;align-items:center;line-height:1}
+.fc .rt b{font-size:2.3em;font-weight:900}
+.fc .rt span{font-size:.95em;font-weight:800;margin-top:.15em}
+.fc .rt i{margin-top:.45em;width:1.9em;height:1.9em;border-radius:50% 50% 45% 45%;display:grid;place-items:center;font-size:.75em;font-style:normal;font-weight:900;color:#13213b;border:.15em solid rgba(0,0,0,.25)}
+.fc>*{flex-shrink:0}
+.fc .pl{margin:.6em 0 0 2.4em;width:4.8em;height:4.8em;flex:none}
+.fc .pl div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:2.3em;font-weight:900;color:#13213b;
+  box-shadow:inset 0 -.15em 0 rgba(0,0,0,.15),0 .1em .3em rgba(0,0,0,.3)}
+.fc .nm{margin-top:.5em;font-size:1.1em;line-height:1.2;font-weight:900;text-transform:uppercase;letter-spacing:.02em;border-bottom:.1em solid currentColor;
+  padding-bottom:.2em;width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .st{display:grid;grid-template-columns:repeat(3,1fr);gap:.2em .3em;margin-top:.45em;width:92%;font-size:.78em}
+.fc .st div{display:flex;flex-direction:column;line-height:1.05} .fc .st b{font-size:1.25em;font-weight:900}
+.fc .q2{font-size:4em;font-weight:900;margin-top:1.1em;opacity:.8}
+.fc-wrap{perspective:1000px;margin:6px auto;position:relative;cursor:pointer}
+.fc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s}
+.fc-in.flip{transform:rotateY(180deg)}
+.fc-in>.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;justify-content:center}
+.fc-in>.side.b{transform:rotateY(180deg)}
+.pack{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.pack .lbl{text-align:center;font-weight:900;font-size:13px;height:18px;color:var(--accent)}
+.albumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;justify-items:center}
+.tiers{display:flex;gap:6px;justify-content:space-between;margin:10px 0}
+.tiers button{flex:1;background:var(--panel);border-radius:12px;padding:8px 4px;font-size:12px;font-weight:700}
+.tiers button.on{outline:2px solid var(--accent)}
 .foot{margin-top:24px;text-align:center;font-size:12px;color:var(--muted)}
 .link{color:var(--blue);text-decoration:underline}
 </style>
@@ -194,7 +230,37 @@ function touchStreak(){
 }
 const INTERVAL=[0,0.5,1,3,7,14].map(d=>d*864e5);
 function mget(z){return S.m[z]||{b:0,t:0,c:0,w:0}}
+/* ---- Football cards ---- */
+const TIERS=["bronze","silver","gold","legend"];
+const TIER_NAME={bronze:"Bronze",silver:"Silver",gold:"Gold",legend:"Legend",none:"Not found"};
+function tierOf(z){const m=S.m[z]; if(!m) return "none"; return m.b>=5?"legend":m.b>=4?"gold":m.b>=2?"silver":"bronze";}
+const ovr=z=>[48,58,68,78,86,93][mget(z).b]+(z*7%5);
+const POS={ng:"GK",hal:"ST",am:"LW",ae:"RW",tm:"CB",ptm:"CM",md:"CAM",nm:"CDM",lan:"SUB",act:"SUB"};
+const POS_WHY={GK:"Noble gases never react – rock-solid goalkeepers!",ST:"Halogens are super reactive – hungry strikers!",
+  LW:"Alkali metals are the fastest reactors – fizz and pop in water. Winger!",RW:"Alkaline earth metals – quick, but a bit slower than Group 1. Winger!",
+  CB:"Transition metals – hard, strong, tough defenders",CM:"Post-transition metals – soft metals in the middle",
+  CAM:"Metalloids – half metal, half non-metal: play anywhere!",CDM:"Non-metals – the building blocks of life, holding the team together",
+  SUB:"Lanthanides & actinides – they sit on the bench at the bottom of the table"};
+const shortMass=e=>e.mass.startsWith("[")?e.mass.replace(/[\[\]]/g,""):String(Math.round(parseFloat(e.mass)*10)/10);
+function fcHTML(e,w=170,force){
+  const t=force||tierOf(e.z), tt=t==="none"?"bronze":t, m=mget(e.z), pos=POS[e.cat];
+  const club=e.group?(e.group===18?"0":e.group>=13?e.group-10:e.group):"f";
+  const nmSize=e.name.length>11?"style='font-size:.85em'":e.name.length>9?"style='font-size:.98em'":"";
+  return `<div class="fc t-${tt}" style="--w:${w}px">
+   <div class="rt"><b>${ovr(e.z)}</b><span>${pos}</span><i class="c-${e.cat}">${club}</i></div>
+   <div class="pl"><div class="c-${e.cat}">${e.sym}</div></div>
+   <div class="nm" ${nmSize}>${e.name}</div>
+   <div class="st"><div><b>${e.z}</b>NUM</div><div><b>${shortMass(e)}</b>MASS</div><div><b>${e.group?(e.group===18?0:e.group>=13?e.group-10:e.group):"–"}</b>GRP</div>
+     <div><b>${e.period}</b>PER</div><div><b>${m.c}</b>HITS</div><div><b>${m.b}</b>LVL</div></div></div>`;
+}
+function fcBack(w,txt="?"){return `<div class="fc t-none" style="--w:${w}px"><div class="rt"><b>YS</b></div><div class="q2">${txt}</div></div>`}
+function fcFlip(front,back,w){return `<div class="fc-wrap" style="width:${w}px;height:${w*1.5}px"><div class="fc-in"><div class="side">${front}</div><div class="side b">${back}</div></div></div>`}
+let SESSION={before:{},ok:new Set()};
+const startSession=()=>{SESSION={before:{},ok:new Set()}};
+
 function mark(z,ok){
+  if(!(z in SESSION.before)) SESSION.before[z]=tierOf(z);
+  if(ok) SESSION.ok.add(z);
   const m=mget(z); m.t=Date.now();
   if(ok){m.c++; m.b=Math.min(5,m.b+1)} else {m.w++; m.b=Math.max(1,m.b-2)}
   S.m[z]=m;
@@ -253,6 +319,7 @@ function home(){
     <div class="stat"><b>${due}</b><span>to review</span></div>
   </div>
   <button class="big" onclick="trainRun()">🚆 Morning Train Run<small>5-minute mix · reviews + new elements</small></button>
+  <button class="btn" style="width:100%;display:block;margin-bottom:8px;background:linear-gradient(135deg,#f5d05a,#b8860b);color:#2a1a05" onclick="album()">🃏 My Cards<small style="color:#4a3405">${118-EL.filter(e=>tierOf(e.z)==="none").length}/118 collected · ${EL.filter(e=>tierOf(e.z)==="legend").length} legends</small></button>
   <div class="row"><button class="btn" onclick="tableView()">🧪 My Table<small>see what you know</small></button>
   <button class="btn" onclick="historyView()">📈 Test Scores<small>${S.history.length} tests taken</small></button></div>
   <h2>Stages</h2>
@@ -283,21 +350,17 @@ function stageView(i){
 
 /* ============ LEARN (flashcards) ============ */
 function learn(i){
-  const st=STAGES[i]; let list=st.pool.slice(), k=0;
+  const st=STAGES[i]; let list=st.pool.slice(), k=0; const W=Math.min(230,innerWidth-120);
   const show=()=>{
     const e=byZ(list[k]);
     app.innerHTML=`
     <div class="top"><button class="back" onclick="stageView(${i})">← Back</button><span class="muted">${k+1} / ${list.length}</span></div>
     <div class="tip">💡 ${st.tip}</div>
-    <div class="card-wrap"><div class="card" id="card">
-      <div class="face c-${e.cat}"><div class="z">${e.z}</div><div class="sym">${e.sym}</div><div class="ms" style="margin-top:14px">Tap to flip</div></div>
-      <div class="face back c-${e.cat}"><div class="z">${e.z}</div><div class="sym" style="font-size:64px">${e.sym}</div>
-        <div class="nm">${e.name}</div><div class="ms">${e.mass}</div>
-        <div class="cat">${CAT_NAME[e.cat]}${e.group?" · "+GCSE_GROUP(e.group):""} · Period ${e.period}</div>
-        ${e.hint?`<div class="hint">${e.hint}</div>`:""}</div>
-    </div></div>
+    <div id="card">${fcFlip(fcBack(W,`<span style="font-size:.55em;color:#fff">${e.sym}</span><div style="font-size:.18em;margin-top:.3em">Who is it? Tap!</div>`),fcHTML(e,W),W)}</div>
+    <div class="feedback" id="why" style="visibility:hidden"><b>${e.name}</b> · ${CAT_NAME[e.cat]}${e.group?" · "+GCSE_GROUP(e.group):""} · Period ${e.period}<br>
+      ${e.hint?`💡 ${e.hint}<br>`:""}<span class="muted">⚽ ${POS[e.cat]}: ${POS_WHY[POS[e.cat]]}</span></div>
     <div class="row"><button class="btn" id="prev">◀ Prev</button><button class="btn" onclick="speak('${e.name}')">🔊 Say it</button><button class="btn primary" id="next">${k<list.length-1?"Next ▶":"Done ✓"}</button></div>`;
-    $("#card").onclick=()=>$("#card").classList.toggle("flip");
+    $("#card").onclick=()=>{const f=$("#card .fc-in");f.classList.toggle("flip");$("#why").style.visibility=f.classList.contains("flip")?"visible":"hidden"};
     $("#prev").onclick=()=>{if(k>0){k--;show()}};
     $("#next").onclick=()=>{ if(k<list.length-1){k++;show()} else { touchStreak(); stageView(i);} };
   };
@@ -353,7 +416,7 @@ function quiz(i){
   runQuiz({title:`Stage ${st.id} Quiz`,zs,stage:st,stageIdx:i,onExit:()=>stageView(i)});
 }
 function runQuiz(cfg){
-  let k=0,score=0,combo=0,bestCombo=0,xp=0,wrongs=[];
+  startSession(); let k=0,score=0,combo=0,bestCombo=0,xp=0,wrongs=[];
   const qs=cfg.zs.map(z=>makeQ(z,cfg.stage));
   const TIME=10000;
   const show=()=>{
@@ -399,7 +462,32 @@ function runQuiz(cfg){
 }
 const comboMult=c=>Math.min(3,1+Math.floor(c/3)*0.5);
 
-function resultScreen(r){
+/* ---- Pack opening (shown before results) ---- */
+function openPack(then){
+  const rank=t=>t==="none"?-1:TIERS.indexOf(t);
+  const ups=[...SESSION.ok].filter(z=>rank(tierOf(z))>rank(SESSION.before[z]));
+  const rest=shuffle([...SESSION.ok].filter(z=>!ups.includes(z)));
+  const zs=[...ups.sort((a,b)=>rank(tierOf(b))-rank(tierOf(a))),...rest].slice(0,3);
+  if(!zs.length) return then();
+  const w=Math.min(115,Math.floor((Math.min(innerWidth,560)-44)/3));
+  app.innerHTML=`<div class="result"><div style="font-size:44px">🎁</div><h1>Pack opened!</h1><div class="muted">Tap each card to reveal</div></div>
+   <div class="pack">${zs.map(z=>{const e=byZ(z),t=tierOf(z),b=SESSION.before[z];
+     const lbl=ups.includes(z)?(b==="none"?"✨ NEW!":`⬆ ${TIER_NAME[t].toUpperCase()}!`):"";
+     return `<div><div class="lbl" data-l="${lbl}"></div>${fcFlip(fcBack(w,"?"),fcHTML(e,w),w)}</div>`}).join("")}</div>
+   <button class="big" id="cont" style="opacity:.4">Continue</button>`;
+  let opened=0;
+  document.querySelectorAll(".pack>div").forEach((d,i)=>{
+    const inner=d.querySelector(".fc-in");
+    d.onclick=()=>{ if(inner.classList.contains("flip")) return detail(zs[i]);
+      inner.classList.add("flip"); opened++; const l=d.querySelector(".lbl"); l.textContent=l.dataset.l;
+      beep(tierOf(zs[i])==="legend"||tierOf(zs[i])==="gold"?"win":"good");
+      if(opened===zs.length) $("#cont").style.opacity=1; };
+  });
+  $("#cont").onclick=then;
+}
+
+function resultScreen(r){ openPack(()=>resultNow(r)); }
+function resultNow(r){
   const emoji=r.pct===100?"🏆":r.pct>=80?"🎉":r.pct>=60?"👍":"💪";
   const wr=[...new Set(r.wrongs)].map(byZ);
   app.innerHTML=`
@@ -432,7 +520,7 @@ function renderGrid(spec,cellFn){
 function place(i){
   const st=STAGES[i]; const zs=pick(st.pool,Math.min(10,st.pool.length));
   const spec=gridSpec(st.pool);
-  const placed=new Set(); let k=0,score=0,tries=0,wrongs=[];
+  startSession(); const placed=new Set(); let k=0,score=0,tries=0,wrongs=[];
   const show=()=>{
     if(k>=zs.length){
       const pct=Math.round(score/zs.length*100); const xp=score*8; S.xp+=xp; touchStreak();
@@ -474,7 +562,7 @@ function test(i){
     if(t===1) return {z,label:"Type the name of",main:e.sym,check:a=>sameName(a,e.name),answer:e.name};
     return {z,label:"Type the symbol of element number",main:e.z,check:a=>norm(a)===e.sym.toLowerCase(),answer:e.sym};
   });
-  let k=0,score=0,wrongs=[],log=[];
+  startSession(); let k=0,score=0,wrongs=[],log=[];
   const show=()=>{
     if(k>=qs.length) return finish();
     const q=qs[k];
@@ -516,14 +604,38 @@ function tableView(){
   <div class="muted small" style="text-align:center">Tap any element. Turn your phone sideways for a bigger table.</div>`;
 }
 function detail(z){
-  const e=byZ(z),m=mget(z);
+  const e=byZ(z),m=mget(z),t=tierOf(z),w=Math.min(250,innerWidth-80);
   const d=document.createElement("div"); d.className="modal";
-  d.innerHTML=`<div class="card-wrap" style="height:auto"><div class="face c-${e.cat}" style="position:relative;min-height:320px">
-    <div class="z">${e.z}</div><div class="sym">${e.sym}</div><div class="nm">${e.name}</div><div class="ms">${e.mass}</div>
-    <div class="cat">${CAT_NAME[e.cat]}${e.group?" · "+GCSE_GROUP(e.group):""} · Period ${e.period}</div>
-    ${e.hint?`<div class="hint">${e.hint}</div>`:""}
-    <div class="ms" style="margin-top:10px">✅ ${m.c} · ❌ ${m.w}</div></div></div>`;
-  d.onclick=()=>d.remove(); document.body.appendChild(d); speak(e.name);
+  d.innerHTML=`<div style="text-align:center;max-width:320px">
+    ${t==="none"?fcBack(w,"?"):fcHTML(e,w)}
+    <div class="feedback" style="background:var(--panel);border-radius:14px;padding:10px;margin-top:10px">
+     ${t==="none"?`<b>Not collected yet!</b><br><span class="muted">Answer it right in a game to get this card.</span>`:
+     `<b>${e.name}</b> · ${TIER_NAME[t]} card · ✅ ${m.c} ❌ ${m.w}<br>${CAT_NAME[e.cat]}${e.group?" · "+GCSE_GROUP(e.group):""} · Period ${e.period}
+     ${e.hint?`<br>💡 ${e.hint}`:""}<br><span class="muted">⚽ ${POS[e.cat]}: ${POS_WHY[POS[e.cat]]}</span>`}</div>
+    <div class="muted small" style="margin-top:8px">tap anywhere to close</div></div>`;
+  d.onclick=()=>d.remove(); document.body.appendChild(d); if(t!=="none") speak(e.name);
+}
+
+/* ============ CARD ALBUM ============ */
+function album(filter="all"){
+  stopTimer();
+  const cnt={bronze:0,silver:0,gold:0,legend:0}; EL.forEach(e=>{const t=tierOf(e.z);if(cnt[t]!==undefined)cnt[t]++});
+  const got=118-EL.filter(e=>tierOf(e.z)==="none").length;
+  const w=Math.floor((Math.min(innerWidth,560)-28-16)/3);
+  const list=EL.filter(e=>filter==="all"||tierOf(e.z)===filter);
+  app.innerHTML=`
+  <div class="top"><button class="back" onclick="home()">← Home</button><b>🃏 My Cards</b><span class="muted small">${got}/118</span></div>
+  <div class="tiers">
+    <button class="${filter==="all"?"on":""}" onclick="album('all')">All<br>${got}</button>
+    <button class="${filter==="bronze"?"on":""}" onclick="album('bronze')">🟫 Bronze<br>${cnt.bronze}</button>
+    <button class="${filter==="silver"?"on":""}" onclick="album('silver')">⬜ Silver<br>${cnt.silver}</button>
+    <button class="${filter==="gold"?"on":""}" onclick="album('gold')">🟨 Gold<br>${cnt.gold}</button>
+    <button class="${filter==="legend"?"on":""}" onclick="album('legend')">🟪 Legend<br>${cnt.legend}</button>
+  </div>
+  <div class="muted small" style="margin-bottom:8px">Answer right to upgrade: Bronze → Silver → Gold → Legend. Get one wrong and it can drop!</div>
+  <div class="albumgrid">${list.map(e=>`<div onclick="detail(${e.z})">${tierOf(e.z)==="none"?fcBack(w,`<span style="font-size:.5em">${e.z}</span>`):fcHTML(e,w)}</div>`).join("")||"<div class='muted'>No cards here yet.</div>"}</div>
+  <h2>⚽ Why these positions?</h2>
+  <div class="list">${Object.entries(POS_WHY).map(([p,t])=>`<div><b style="min-width:42px">${p}</b><span style="flex:1">${t}</span></div>`).join("")}</div>`;
 }
 
 /* ============ HISTORY / SETTINGS ============ */
