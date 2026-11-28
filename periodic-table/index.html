@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Element Quest · YSchool</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Elements">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14213d">
+<style>
+:root{
+  --bg:#0f1a33; --panel:#172a4f; --panel2:#1f3866; --ink:#f4f6fb; --muted:#9fb0cf;
+  --accent:#ffb703; --good:#2ec27e; --bad:#ff5d73; --blue:#4ea8ff;
+  --am:#f4a582; --ae:#f6d57a; --tm:#8fbde6; --ptm:#86d0b8; --md:#b9df8c;
+  --nm:#f2a1bf; --hal:#c9a7ef; --ng:#8fd6e6; --lan:#e3c49d; --act:#c4c9d4;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1{font-size:22px} h2{font-size:18px;margin:18px 0 10px} .muted{color:var(--muted)} .small{font-size:13px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.back{background:var(--panel);padding:8px 12px;border-radius:12px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--panel);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px} .stat span{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:#0a1226;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#fb8500);border-radius:8px;transition:width .4s}
+.big{display:block;width:100%;padding:18px;border-radius:18px;font-size:19px;font-weight:800;text-align:center;
+  background:linear-gradient(135deg,#ffb703,#fb8500);color:#1b1300;box-shadow:0 6px 0 #a35400;margin:8px 0 14px}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #a35400}
+.big small{display:block;font-size:13px;font-weight:600;opacity:.8}
+.stage{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:16px;padding:12px;margin-bottom:8px;width:100%;text-align:left}
+.stage .num{width:40px;height:40px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-weight:800;flex:none}
+.stage .info{flex:1;min-width:0} .stage .info b{display:block} .stage .info span{font-size:12px;color:var(--muted)}
+.stars{color:var(--accent);letter-spacing:1px;font-size:15px;flex:none} .stars .off{color:#3a4c72}
+.locked{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;background:var(--panel2);padding:14px 10px;border-radius:14px;font-weight:700;text-align:center}
+.btn small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.btn.primary{background:var(--blue);color:#04121f} .btn.primary small{color:#0b2a47}
+.tip{background:#203a6b;border-left:4px solid var(--accent);padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.45;margin:10px 0}
+/* Tiles */
+.tile{border-radius:10px;color:#13213b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.c-am{background:var(--am)}.c-ae{background:var(--ae)}.c-tm{background:var(--tm)}.c-ptm{background:var(--ptm)}.c-md{background:var(--md)}
+.c-nm{background:var(--nm)}.c-hal{background:var(--hal)}.c-ng{background:var(--ng)}.c-lan{background:var(--lan)}.c-act{background:var(--act)}
+/* Flashcard */
+.card-wrap{perspective:1000px;margin:10px auto;width:min(300px,85vw);height:min(340px,95vw)}
+.card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .45s}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#13213b}
+.face.back{transform:rotateY(180deg)}
+.face .z{position:absolute;top:14px;left:18px;font-weight:800;font-size:20px}
+.face .sym{font-size:96px;font-weight:900;line-height:1}
+.face .nm{font-size:26px;font-weight:800;margin-top:6px}
+.face .ms{font-size:15px;opacity:.75}
+.face .hint{margin-top:12px;font-size:15px;line-height:1.4;background:rgba(255,255,255,.45);padding:8px 10px;border-radius:12px}
+.face .cat{font-size:13px;margin-top:6px;font-weight:700;opacity:.8}
+/* Quiz */
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.combo{color:var(--accent)} .hearts{letter-spacing:2px}
+.timer{height:6px;background:#0a1226;border-radius:6px;overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;background:var(--good);width:100%}
+.q{background:var(--panel);border-radius:20px;padding:18px;text-align:center;margin-bottom:14px;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.q .label{color:var(--muted);font-size:14px;margin-bottom:8px}
+.q .main{font-size:40px;font-weight:900}
+.q .main.sym{font-size:72px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--panel2);border-radius:16px;padding:18px 8px;font-size:20px;font-weight:800;min-height:68px;box-shadow:0 4px 0 #0b1830}
+.opt:active{transform:translateY(2px);box-shadow:0 2px 0 #0b1830}
+.opt.right{background:var(--good);color:#04210f} .opt.wrong{background:var(--bad);color:#2a0008}
+.feedback{margin-top:12px;min-height:48px;text-align:center;font-size:15px;line-height:1.4}
+.typein{display:flex;gap:8px}
+.typein input{flex:1;min-width:0;width:100%;font-size:22px;padding:14px;border-radius:14px;border:2px solid var(--panel2);background:#0a1226;color:var(--ink);text-align:center;outline:none}
+.typein input:focus{border-color:var(--blue)}
+.typein button{background:var(--blue);color:#04121f;font-weight:800;padding:0 18px;border-radius:14px}
+.pop{animation:pop .35s} @keyframes pop{50%{transform:scale(1.12)}}
+.shake{animation:shake .35s} @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* Grid */
+.grid{display:grid;gap:2px;margin:8px 0;user-select:none}
+.cell{aspect-ratio:1/1.1;border-radius:4px;font-size:clamp(9px,2.6vw,14px);font-weight:800;display:grid;place-items:center;color:#13213b;position:relative}
+.cell.blank{background:#22365e;color:transparent;border:1px dashed #4a6496}
+.cell.anchor{opacity:.35}
+.cell.hit{animation:pop .4s}
+.cell.miss{background:var(--bad)!important}
+.cell .zz{position:absolute;top:1px;left:2px;font-size:7px;font-weight:600;opacity:.7}
+.m0{background:#2b3c60;color:#8aa0c8}.m1{background:#ff8a80}.m2{background:#ffcc80}.m3{background:#fff176}.m4{background:#a5d6a7}.m5{background:#4caf50}
+.legend{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:3px}
+/* Results */
+.result{text-align:center;padding:10px 0}
+.result .score{font-size:56px;font-weight:900}
+.result .bigstars{font-size:44px;color:var(--accent);letter-spacing:6px} .result .bigstars .off{color:#3a4c72}
+.list{background:var(--panel);border-radius:14px;padding:6px 12px;margin:10px 0;text-align:left}
+.list div{padding:8px 0;border-bottom:1px solid #2a4170;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.list div:last-child{border:0}
+.modal{position:fixed;inset:0;background:rgba(5,10,25,.75);display:grid;place-items:center;z-index:50;padding:20px}
+.modal .card-wrap{height:auto}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--accent);color:#1b1300;padding:10px 18px;border-radius:30px;font-weight:800;z-index:60;animation:pop .4s}
+.foot{margin-top:24px;text-align:center;font-size:12px;color:var(--muted)}
+.link{color:var(--blue);text-decoration:underline}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ DATA ============ */
+const RAW = `H Hydrogen 1.008|He Helium 4.003|Li Lithium 6.94|Be Beryllium 9.012|B Boron 10.81|C Carbon 12.011|N Nitrogen 14.007|O Oxygen 15.999|F Fluorine 18.998|Ne Neon 20.180|Na Sodium 22.990|Mg Magnesium 24.305|Al Aluminium 26.982|Si Silicon 28.085|P Phosphorus 30.974|S Sulfur 32.06|Cl Chlorine 35.45|Ar Argon 39.95|K Potassium 39.098|Ca Calcium 40.078|Sc Scandium 44.956|Ti Titanium 47.867|V Vanadium 50.942|Cr Chromium 51.996|Mn Manganese 54.938|Fe Iron 55.845|Co Cobalt 58.933|Ni Nickel 58.693|Cu Copper 63.546|Zn Zinc 65.38|Ga Gallium 69.723|Ge Germanium 72.630|As Arsenic 74.922|Se Selenium 78.971|Br Bromine 79.904|Kr Krypton 83.798|Rb Rubidium 85.468|Sr Strontium 87.62|Y Yttrium 88.906|Zr Zirconium 91.224|Nb Niobium 92.906|Mo Molybdenum 95.95|Tc Technetium [97]|Ru Ruthenium 101.07|Rh Rhodium 102.91|Pd Palladium 106.42|Ag Silver 107.87|Cd Cadmium 112.41|In Indium 114.82|Sn Tin 118.71|Sb Antimony 121.76|Te Tellurium 127.60|I Iodine 126.90|Xe Xenon 131.29|Cs Caesium 132.91|Ba Barium 137.33|La Lanthanum 138.91|Ce Cerium 140.12|Pr Praseodymium 140.91|Nd Neodymium 144.24|Pm Promethium [145]|Sm Samarium 150.36|Eu Europium 151.96|Gd Gadolinium 157.25|Tb Terbium 158.93|Dy Dysprosium 162.50|Ho Holmium 164.93|Er Erbium 167.26|Tm Thulium 168.93|Yb Ytterbium 173.05|Lu Lutetium 174.97|Hf Hafnium 178.49|Ta Tantalum 180.95|W Tungsten 183.84|Re Rhenium 186.21|Os Osmium 190.23|Ir Iridium 192.22|Pt Platinum 195.08|Au Gold 196.97|Hg Mercury 200.59|Tl Thallium 204.38|Pb Lead 207.2|Bi Bismuth 208.98|Po Polonium [209]|At Astatine [210]|Rn Radon [222]|Fr Francium [223]|Ra Radium [226]|Ac Actinium [227]|Th Thorium 232.04|Pa Protactinium 231.04|U Uranium 238.03|Np Neptunium [237]|Pu Plutonium [244]|Am Americium [243]|Cm Curium [247]|Bk Berkelium [247]|Cf Californium [251]|Es Einsteinium [252]|Fm Fermium [257]|Md Mendelevium [258]|No Nobelium [259]|Lr Lawrencium [266]|Rf Rutherfordium [267]|Db Dubnium [268]|Sg Seaborgium [269]|Bh Bohrium [270]|Hs Hassium [269]|Mt Meitnerium [278]|Ds Darmstadtium [281]|Rg Roentgenium [282]|Cn Copernicium [285]|Nh Nihonium [286]|Fl Flerovium [289]|Mc Moscovium [290]|Lv Livermorium [293]|Ts Tennessine [294]|Og Oganesson [294]`;
+
+const CATS = {
+  am:[3,11,19,37,55,87], ae:[4,12,20,38,56,88], nm:[1,6,7,8,15,16,34],
+  hal:[9,17,35,53,85,117], ng:[2,10,18,36,54,86,118], md:[5,14,32,33,51,52],
+  ptm:[13,31,49,50,81,82,83,84,113,114,115,116]
+};
+const CAT_NAME = {am:"Alkali metal",ae:"Alkaline earth metal",tm:"Transition metal",ptm:"Post-transition metal",
+  md:"Metalloid",nm:"Non-metal",hal:"Halogen",ng:"Noble gas",lan:"Lanthanide",act:"Actinide"};
+
+const HINTS = {
+ 1:"Lightest element – fuels the Sun",2:"Makes balloons float",3:"In phone & laptop batteries",4:"Found in emeralds",
+ 5:"Used in heat-proof glass",6:"Diamonds and pencil graphite",7:"78% of the air",8:"21% of the air – we breathe it",
+ 9:"In toothpaste (fluoride)",10:"Glowing red-orange signs",11:"Latin <b>Na</b>trium – half of table salt",
+ 12:"Burns with a dazzling white flame",13:"Drink cans and kitchen foil",14:"Computer chips and sand",15:"Match heads",
+ 16:"Yellow solid; its compounds smell of rotten eggs",17:"Keeps swimming pools clean",18:"About 1% of the air",
+ 19:"Latin <b>K</b>alium – bananas are full of it",20:"Bones, teeth and milk",22:"Strong and light – aircraft",
+ 24:"Shiny chrome plating",26:"Latin <b>Fe</b>rrum – steel, and in your blood",29:"Latin <b>Cu</b>prum – electrical wires",
+ 30:"Coats steel so it doesn't rust",35:"One of only two liquid elements at room temp",47:"Latin <b>A</b>r<b>g</b>entum – Argentina = land of silver",
+ 50:"Latin <b>S</b>ta<b>n</b>num",51:"Latin <b>S</b>ti<b>b</b>ium",53:"Antiseptic; gives purple vapour",54:"Bright car headlights",
+ 55:"Used in atomic clocks",74:"German <b>W</b>olfram – old bulb filaments",78:"Precious metal",79:"Latin <b>Au</b>rum – “Au! Gold!”",
+ 80:"Latin <b>H</b>ydrar<b>g</b>yrum – a liquid metal",82:"Latin <b>P</b>lum<b>b</b>um – old plumbing pipes",86:"Radioactive gas",92:"Nuclear fuel"
+};
+
+const EL = RAW.split("|").map((s,i)=>{
+  const [sym,name,mass]=s.split(" "); const z=i+1;
+  let cat="tm"; for(const k in CATS) if(CATS[k].includes(z)) cat=k;
+  if(z>=57&&z<=71) cat="lan"; if(z>=89&&z<=103) cat="act";
+  const period = z<=2?1:z<=10?2:z<=18?3:z<=36?4:z<=54?5:z<=86?6:7;
+  let group=null;
+  if(period===1) group = z===1?1:18;
+  else if(period===2) group = z<=4?z-2:z+8;
+  else if(period===3) group = z<=12?z-10:z;
+  else if(period===4) group = z-18;
+  else if(period===5) group = z-36;
+  else if(period===6) group = z<=56?z-54:(z>=72?z-68:null);
+  else group = z<=88?z-86:(z>=104?z-100:null);
+  let r=period,c=group;
+  if(z>=57&&z<=71){r=9;c=z-57+4} if(z>=89&&z<=103){r=10;c=z-89+4}
+  return {z,sym,name,mass,cat,period,group,r,c,hint:HINTS[z]||""};
+});
+const byZ = z=>EL[z-1];
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const GCSE_GROUP = g => g===18?"Group 0":"Group "+(g>=13?g-10:g);
+
+const STAGES = [
+ {id:1,title:"Rows 1–2",sub:"H to Ne (1–10)",pool:range(1,10),
+  tip:"<b>H He</b> – <b>H</b>appy <b>He</b>len<br><b>Li Be B C N O F Ne</b> – <b>Li</b>ttle <b>Be</b>lla <b>B</b>rought <b>C</b>ake; <b>N</b>obody <b>O</b>ffered <b>F</b>udge <b>Ne</b>xt"},
+ {id:2,title:"Row 3 + K, Ca",sub:"Na to Ca (11–20)",pool:range(11,20),
+  tip:"<b>Na</b>ughty <b>M</b>a<b>g</b>gie <b>Al</b>ways <b>Si</b>ngs <b>P</b>retty <b>S</b>illy <b>Cl</b>own <b>Ar</b>ias – <b>K</b>angaroos <b>Ca</b>n!"},
+ {id:3,title:"Groups 1, 2, 7, 0",sub:"The GCSE families",pool:[...CATS.am,...CATS.ae,...CATS.hal.slice(0,5),...CATS.ng.slice(0,6)],groupMode:true,
+  tip:"<b>Group 1</b> Li Na K Rb Cs Fr – <b>Li</b>ttle <b>Na</b>sty <b>K</b>ids <b>R</b>u<b>b</b> <b>C</b>at<b>s</b>' <b>Fr</b>iends<br><b>Group 7</b> F Cl Br I At – <b>F</b>unny <b>Cl</b>owns <b>Br</b>ing <b>I</b>ce-cream <b>At</b> parties<br><b>Group 0</b> He Ne Ar Kr Xe Rn – <b>He</b>y, <b>Ne</b>ver <b>Ar</b>gue, <b>Kr</b>isten's e<b>X</b>tra <b>R</b>ude <b>n</b>ow"},
+ {id:4,title:"Tricky symbols",sub:"Latin names (Na, Fe, Au…)",pool:[11,19,26,29,47,50,51,74,79,80,82],
+  tip:"These symbols come from Latin (or German) names:<br><b>Na</b>trium · <b>K</b>alium · <b>Fe</b>rrum · <b>Cu</b>prum · <b>A</b>r<b>g</b>entum · <b>S</b>ta<b>n</b>num · <b>S</b>ti<b>b</b>ium · <b>W</b>olfram · <b>Au</b>rum · <b>H</b>ydrar<b>g</b>yrum · <b>P</b>lum<b>b</b>um"},
+ {id:5,title:"Row 4 middle",sub:"Sc to Kr (21–36)",pool:range(21,36),
+  tip:"<b>Sc Ti V Cr Mn Fe Co Ni Cu Zn</b> – <b>Sc</b>ary <b>Ti</b>gers <b>V</b>iew <b>Cr</b>azy <b>M</b>o<b>n</b>keys <b>Fe</b>eding <b>Co</b>bras <b>Ni</b>ce <b>Cu</b>te <b>Z</b>ebras<br><b>Ga Ge As Se Br Kr</b> – <b>Ga</b>ry <b>Ge</b>ts <b>As</b>tonished <b>Se</b>eing <b>Br</b>own <b>Kr</b>akens"},
+ {id:6,title:"Row 5",sub:"Rb to Xe (37–54)",pool:range(37,54),
+  tip:"Make your own silly sentence! Start: <b>Rb Sr Y Zr</b> – <b>R</b>u<b>b</b>y <b>Sr</b>... (the sillier, the better)"},
+ {id:7,title:"Row 6",sub:"Cs, Ba, Hf to Rn",pool:[55,56,...range(72,86)],
+  tip:"Famous ones here: <b>W</b> tungsten, <b>Pt</b> platinum, <b>Au</b> gold, <b>Hg</b> mercury, <b>Pb</b> lead"},
+ {id:8,title:"Row 7",sub:"Fr, Ra, Rf to Og",pool:[87,88,...range(104,118)],
+  tip:"Many are named after scientists (Rutherford, Bohr, Meitner, Copernicus) or places (Darmstadt, Nihon = Japan, Moscow, Tennessee)."},
+ {id:9,title:"Lanthanides & Actinides",sub:"The two bottom rows",pool:[...range(57,71),...range(89,103)],
+  tip:"Actinides after U are named after planets & people: <b>Np</b> Neptune, <b>Pu</b> Pluto, <b>Es</b> Einstein, <b>No</b> Nobel…"},
+ {id:10,title:"Boss: All 118",sub:"The whole table",pool:range(1,118),boss:true,
+  tip:"Mix of everything. Get 3 stars here and you're a Periodic Table Master!"}
+];
+
+/* ============ STORAGE ============ */
+const KEY="ys-elements-v1";
+let S = load();
+function load(){
+  let d=null; try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  return Object.assign({xp:0,m:{},stars:{},best:{},streak:0,lastDay:null,history:[],sound:true,sessions:0},d||{});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const today=()=>new Date().toLocaleDateString("en-CA");
+function touchStreak(){
+  const t=today(); if(S.lastDay===t) return;
+  const y=new Date(Date.now()-864e5).toLocaleDateString("en-CA");
+  S.streak = (S.lastDay===y)? S.streak+1 : 1; S.lastDay=t; save();
+}
+const INTERVAL=[0,0.5,1,3,7,14].map(d=>d*864e5);
+function mget(z){return S.m[z]||{b:0,t:0,c:0,w:0}}
+function mark(z,ok){
+  const m=mget(z); m.t=Date.now();
+  if(ok){m.c++; m.b=Math.min(5,m.b+1)} else {m.w++; m.b=Math.max(1,m.b-2)}
+  S.m[z]=m;
+}
+const masteredCount=()=>Object.values(S.m).filter(m=>m.b>=4).length;
+const isDue=z=>{const m=S.m[z]; return !m || Date.now()-m.t>=INTERVAL[m.b]};
+const level=()=>Math.floor(Math.sqrt(S.xp/60))+1;
+const lvlXP=l=>60*(l-1)*(l-1);
+const TITLES=["Atom","Proton Pal","Electron Explorer","Molecule Maker","Bond Builder","Reaction Ranger","Lab Legend","Element Expert","Table Titan","Periodic Pro"];
+function stageUnlocked(i){ return i===0 || (S.stars[STAGES[i-1].id]||0)>=1 || (S.stars[STAGES[i].id]||0)>0; }
+
+/* ============ SOUND ============ */
+let AC=null;
+function beep(type){
+  if(!S.sound) return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const notes = type==="good"?[660,880]:type==="bad"?[220,180]:type==="win"?[523,659,784,1047]:[440];
+    notes.forEach((f,i)=>{
+      const o=AC.createOscillator(),g=AC.createGain(); o.type=type==="bad"?"sawtooth":"triangle";
+      o.frequency.value=f; o.connect(g); g.connect(AC.destination);
+      const t=AC.currentTime+i*0.09; g.gain.setValueAtTime(0.12,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+      o.start(t); o.stop(t+0.2);
+    });
+  }catch(e){}
+  if(navigator.vibrate && type==="bad") navigator.vibrate(80);
+}
+
+/* ============ HELPERS ============ */
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const starHTML=n=>[1,2,3].map(i=>i<=n?"★":"<span class='off'>★</span>").join("");
+function toast(t){const d=document.createElement("div");d.className="toast";d.innerHTML=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,"");
+const ALIAS={aluminum:"aluminium",sulphur:"sulfur",cesium:"caesium"};
+function sameName(a,b){a=norm(a);b=norm(b);return (ALIAS[a]||a)===(ALIAS[b]||b)}
+let timerId=null; function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+
+/* ============ HOME ============ */
+function home(){
+  stopTimer();
+  const l=level(), into=S.xp-lvlXP(l), need=lvlXP(l+1)-lvlXP(l);
+  const due = dueList().length;
+  app.innerHTML = `
+  <div class="top"><div><h1>⚗️ Element Quest</h1><div class="muted small">YSchool · Periodic Table</div></div>
+   <button class="back" onclick="settings()">⚙️</button></div>
+  <div class="stat" style="text-align:left">
+    <div style="display:flex;justify-content:space-between"><b style="font-size:17px">Lv ${l} · ${TITLES[Math.min(l-1,TITLES.length-1)]}</b><span class="muted small">${S.xp} XP</span></div>
+    <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,into/need*100)}%"></i></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>🔥 ${S.streak}</b><span>day streak</span></div>
+    <div class="stat"><b>${masteredCount()}</b><span>of 118 mastered</span></div>
+    <div class="stat"><b>${due}</b><span>to review</span></div>
+  </div>
+  <button class="big" onclick="trainRun()">🚆 Morning Train Run<small>5-minute mix · reviews + new elements</small></button>
+  <div class="row"><button class="btn" onclick="tableView()">🧪 My Table<small>see what you know</small></button>
+  <button class="btn" onclick="historyView()">📈 Test Scores<small>${S.history.length} tests taken</small></button></div>
+  <h2>Stages</h2>
+  ${STAGES.map((st,i)=>{const u=stageUnlocked(i);return `
+   <button class="stage ${u?"":"locked"}" onclick="${u?`stageView(${i})`:`toast('🔒 Get 1★ in the stage before')`}">
+    <div class="num">${u?st.id:"🔒"}</div><div class="info"><b>${st.title}</b><span>${st.sub}</span></div>
+    <div class="stars">${starHTML(S.stars[st.id]||0)}</div></button>`}).join("")}
+  <div class="foot">★ 60%+ in a quiz · ★★ 80%+ · ★★★ 100% in the Test</div>`;
+}
+
+function stageView(i){
+  stopTimer();
+  const st=STAGES[i]; const known=st.pool.filter(z=>mget(z).b>=4).length;
+  app.innerHTML=`
+  <div class="top"><button class="back" onclick="home()">← Home</button><div class="stars">${starHTML(S.stars[st.id]||0)}</div></div>
+  <h1>Stage ${st.id}: ${st.title}</h1><div class="muted">${st.sub} · ${known}/${st.pool.length} mastered</div>
+  <div class="bar" style="margin:10px 0"><i style="width:${known/st.pool.length*100}%"></i></div>
+  <div class="tip">💡 ${st.tip}</div>
+  <div class="row" style="margin-top:12px">
+   <button class="btn" onclick="learn(${i})">📖 Learn<small>flip cards</small></button>
+   <button class="btn primary" onclick="quiz(${i})">🎮 Quiz<small>10 quick questions</small></button>
+  </div>
+  <div class="row" style="margin-top:8px">
+   <button class="btn" onclick="place(${i})">🧩 Place it<small>put them in the table</small></button>
+   <button class="btn" onclick="test(${i})">📝 Test<small>type the answers</small></button>
+  </div>`;
+}
+
+/* ============ LEARN (flashcards) ============ */
+function learn(i){
+  const st=STAGES[i]; let list=st.pool.slice(), k=0;
+  const show=()=>{
+    const e=byZ(list[k]);
+    app.innerHTML=`
+    <div class="top"><button class="back" onclick="stageView(${i})">← Back</button><span class="muted">${k+1} / ${list.length}</span></div>
+    <div class="tip">💡 ${st.tip}</div>
+    <div class="card-wrap"><div class="card" id="card">
+      <div class="face c-${e.cat}"><div class="z">${e.z}</div><div class="sym">${e.sym}</div><div class="ms" style="margin-top:14px">Tap to flip</div></div>
+      <div class="face back c-${e.cat}"><div class="z">${e.z}</div><div class="sym" style="font-size:64px">${e.sym}</div>
+        <div class="nm">${e.name}</div><div class="ms">${e.mass}</div>
+        <div class="cat">${CAT_NAME[e.cat]}${e.group?" · "+GCSE_GROUP(e.group):""} · Period ${e.period}</div>
+        ${e.hint?`<div class="hint">${e.hint}</div>`:""}</div>
+    </div></div>
+    <div class="row"><button class="btn" id="prev">◀ Prev</button><button class="btn" onclick="speak('${e.name}')">🔊 Say it</button><button class="btn primary" id="next">${k<list.length-1?"Next ▶":"Done ✓"}</button></div>`;
+    $("#card").onclick=()=>$("#card").classList.toggle("flip");
+    $("#prev").onclick=()=>{if(k>0){k--;show()}};
+    $("#next").onclick=()=>{ if(k<list.length-1){k++;show()} else { touchStreak(); stageView(i);} };
+  };
+  show();
+}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+/* ============ QUESTION GENERATOR ============ */
+function distractSyms(e,n){
+  const near=EL.filter(x=>x.z!==e.z&&(x.sym[0]===e.sym[0]||x.name[0]===e.name[0]||Math.abs(x.z-e.z)<=3));
+  return pick(near.length>=n?near:EL.filter(x=>x.z!==e.z),n);
+}
+function makeQ(z,stage){
+  const e=byZ(z);
+  const types=["sym2name","name2sym","num2sym"];
+  if(stage&&stage.groupMode){types.push("group","group");}
+  if(z<118 && !(z>=57&&z<=71) && !(z>=89&&z<=103)) types.push("next");
+  const t=types[Math.floor(Math.random()*types.length)];
+  if(t==="group"){
+    const opts=["Group 1","Group 2","Group 7","Group 0"];
+    return {z,label:`Which group is <b>${e.name}</b> in?`,main:e.sym,mainSym:true,answer:GCSE_GROUP(e.group),opts};
+  }
+  if(t==="next"){
+    const n=byZ(z===56?72:z===88?104:z+1);
+    return {z:n.z,label:`What comes <b>after</b> ${e.name} (${e.z})?`,main:e.sym,mainSym:true,answer:n.sym,
+      opts:shuffle([n.sym,...distractSyms(n,3).map(x=>x.sym)])};
+  }
+  const ds=distractSyms(e,3);
+  if(t==="sym2name") return {z,label:"What's this element called?",main:e.sym,mainSym:true,answer:e.name,opts:shuffle([e.name,...ds.map(x=>x.name)])};
+  if(t==="name2sym") return {z,label:"What's the symbol for…",main:e.name,answer:e.sym,opts:shuffle([e.sym,...ds.map(x=>x.sym)])};
+  return {z,label:"Which element has atomic number…",main:e.z,answer:e.sym,opts:shuffle([e.sym,...ds.map(x=>x.sym)])};
+}
+
+/* ============ QUIZ (game) ============ */
+function dueList(){
+  const unlocked=STAGES.filter((s,i)=>stageUnlocked(i)&&!s.boss).flatMap(s=>s.pool);
+  return [...new Set(unlocked)].filter(z=>S.m[z]&&isDue(z));
+}
+function trainRun(){
+  const unlocked=[...new Set(STAGES.filter((s,i)=>stageUnlocked(i)&&!s.boss).flatMap(s=>s.pool))];
+  const due=shuffle(dueList()).sort((a,b)=>mget(a).b-mget(b).b);
+  const fresh=unlocked.filter(z=>!S.m[z]);
+  let qs=due.slice(0,10);
+  if(qs.length<15) qs=qs.concat(fresh.slice(0,15-qs.length));
+  if(qs.length<15) qs=qs.concat(pick(unlocked.filter(z=>!qs.includes(z)),15-qs.length));
+  runQuiz({title:"🚆 Morning Train Run",zs:shuffle(qs).slice(0,15),stage:null,onExit:home});
+}
+function quiz(i){
+  const st=STAGES[i]; let pool=st.pool;
+  const weak=pool.filter(z=>mget(z).b<4);
+  const zs = st.boss? pick(pool,20) : shuffle([...pick(weak,7),...pick(pool,10)]).filter((v,j,a)=>a.indexOf(v)===j).slice(0,10);
+  while(zs.length<10) zs.push(pick(pool,1)[0]);
+  runQuiz({title:`Stage ${st.id} Quiz`,zs,stage:st,stageIdx:i,onExit:()=>stageView(i)});
+}
+function runQuiz(cfg){
+  let k=0,score=0,combo=0,bestCombo=0,xp=0,wrongs=[];
+  const qs=cfg.zs.map(z=>makeQ(z,cfg.stage));
+  const TIME=10000;
+  const show=()=>{
+    stopTimer();
+    if(k>=qs.length) return finish();
+    const q=qs[k];
+    app.innerHTML=`
+    <div class="top"><button class="back" id="quit">✕</button><b>${cfg.title}</b><span class="muted">${k+1}/${qs.length}</span></div>
+    <div class="hud"><span>⭐ ${xp} XP</span><span class="combo">${combo>=2?"🔥 x"+comboMult(combo):""}</span><span>✅ ${score}</span></div>
+    <div class="timer"><i id="tbar"></i></div>
+    <div class="q" id="qbox"><div class="label">${q.label}</div><div class="main ${q.mainSym?"sym":""}">${q.main}</div></div>
+    <div class="opts">${q.opts.map(o=>`<button class="opt">${o}</button>`).join("")}</div>
+    <div class="feedback" id="fb"></div>`;
+    $("#quit").onclick=()=>{stopTimer();cfg.onExit()};
+    const t0=Date.now(); let done=false;
+    timerId=setInterval(()=>{const left=1-(Date.now()-t0)/TIME;const b=$("#tbar");if(b){b.style.width=Math.max(0,left*100)+"%";b.style.background=left<.3?"var(--bad)":left<.6?"var(--accent)":"var(--good)"}
+      if(left<=0){stopTimer();}},100);
+    document.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+      if(done) return; done=true; stopTimer();
+      const ok=btn.textContent===q.answer; const e=byZ(q.z);
+      const speed=Math.max(0,1-(Date.now()-t0)/TIME);
+      mark(q.z,ok);
+      document.querySelectorAll(".opt").forEach(b=>{if(b.textContent===q.answer)b.classList.add("right")});
+      if(ok){score++;combo++;bestCombo=Math.max(bestCombo,combo);
+        const g=Math.round((10+Math.round(speed*5))*comboMult(combo)); xp+=g;
+        btn.classList.add("pop"); beep("good");
+        $("#fb").innerHTML=`<b style="color:var(--good)">+${g} XP</b> · ${e.sym} = ${e.name}${e.hint?"<br><span class='muted'>"+e.hint+"</span>":""}`;
+      } else { combo=0; wrongs.push(q.z); btn.classList.add("wrong"); $("#qbox").classList.add("shake"); beep("bad");
+        $("#fb").innerHTML=`<b style="color:var(--bad)">Not quite!</b> ${e.sym} = <b>${e.name}</b> (${e.z})${e.hint?"<br><span class='muted'>"+e.hint+"</span>":""}`;}
+      setTimeout(()=>{k++;show()}, ok?900:2200);
+    });
+  };
+  const finish=()=>{
+    const pct=Math.round(score/qs.length*100);
+    S.xp+=xp; S.sessions++; touchStreak();
+    let starMsg="";
+    if(cfg.stage){const st=cfg.stage; const s=pct>=80?2:pct>=60?1:0; if(s>(S.stars[st.id]||0)){S.stars[st.id]=s; starMsg="New stars!"} }
+    save(); beep(pct>=60?"win":"click");
+    resultScreen({title:cfg.title,pct,score,total:qs.length,xp,bestCombo,wrongs,starMsg,stars:cfg.stage?(S.stars[cfg.stage.id]||0):null,
+      again:()=>cfg.stage?quiz(cfg.stageIdx):trainRun(),exit:cfg.onExit});
+  };
+  show();
+}
+const comboMult=c=>Math.min(3,1+Math.floor(c/3)*0.5);
+
+function resultScreen(r){
+  const emoji=r.pct===100?"🏆":r.pct>=80?"🎉":r.pct>=60?"👍":"💪";
+  const wr=[...new Set(r.wrongs)].map(byZ);
+  app.innerHTML=`
+  <div class="result"><div style="font-size:48px">${emoji}</div><div class="muted">${r.title}</div>
+   <div class="score">${r.score}/${r.total}</div>
+   ${r.stars!==null?`<div class="bigstars">${starHTML(r.stars)}</div>`:""}
+   ${r.starMsg?`<div style="color:var(--accent);font-weight:800">${r.starMsg}</div>`:""}
+   <div class="muted">${r.xp!==undefined?`+${r.xp} XP · `:""}${r.bestCombo?`best combo ${r.bestCombo}`:""}</div></div>
+  ${wr.length?`<h2>Practise these 👇</h2><div class="list">${wr.map(e=>`<div><b>${e.sym}</b><span>${e.name}</span><span class="muted">${e.z}</span></div>`).join("")}</div>`:`<div class="tip">Perfect! Every single one right. 🌟</div>`}
+  <div class="row" style="margin-top:12px"><button class="btn" id="ex">Done</button><button class="btn primary" id="ag">Play again</button></div>`;
+  $("#ex").onclick=r.exit; $("#ag").onclick=r.again;
+}
+
+/* ============ PLACE IT (table game) ============ */
+function gridSpec(zs){
+  const els=zs.map(byZ);
+  if(els.every(e=>e.r>=9)) return {rows:[9,10],cols:range(4,18)};
+  const rows=range(1,Math.max(...els.map(e=>e.r)));
+  const mainOnly=els.every(e=>[1,2,13,14,15,16,17,18].includes(e.c));
+  return {rows,cols:mainOnly?[1,2,13,14,15,16,17,18]:range(1,18)};
+}
+function renderGrid(spec,cellFn){
+  let h=`<div class="grid" style="grid-template-columns:repeat(${spec.cols.length},1fr)">`;
+  for(const r of spec.rows) for(const c of spec.cols){
+    const e=EL.find(x=>x.r===r&&x.c===c);
+    h+= e? cellFn(e) : `<div></div>`;
+  }
+  return h+"</div>";
+}
+function place(i){
+  const st=STAGES[i]; const zs=pick(st.pool,Math.min(10,st.pool.length));
+  const spec=gridSpec(st.pool);
+  const placed=new Set(); let k=0,score=0,tries=0,wrongs=[];
+  const show=()=>{
+    if(k>=zs.length){
+      const pct=Math.round(score/zs.length*100); const xp=score*8; S.xp+=xp; touchStreak();
+      const s=pct>=80?2:pct>=60?1:0; let msg=""; if(s>(S.stars[st.id]||0)){S.stars[st.id]=s;msg="New stars!"}
+      save(); beep("win");
+      return resultScreen({title:`Stage ${st.id} · Place it`,pct,score,total:zs.length,xp,wrongs,starMsg:msg,stars:S.stars[st.id]||0,again:()=>place(i),exit:()=>stageView(i)});
+    }
+    const e=byZ(zs[k]);
+    app.innerHTML=`
+    <div class="top"><button class="back" onclick="stageView(${i})">✕</button><b>🧩 Place it</b><span class="muted">${k+1}/${zs.length}</span></div>
+    <div class="q" style="min-height:90px"><div class="label">Tap where this goes</div><div class="main">${e.sym} <span style="font-size:22px" class="muted">${e.name}</span></div></div>
+    ${renderGrid(spec,x=>{
+      const inPool=st.pool.includes(x.z);
+      if(!inPool) return `<div class="cell c-${x.cat} anchor">${x.sym}</div>`;
+      if(placed.has(x.z)) return `<div class="cell c-${x.cat}">${x.sym}</div>`;
+      return `<div class="cell blank" data-z="${x.z}">?</div>`;
+    })}
+    <div class="feedback" id="fb">${tries?"Try again!":""}</div>`;
+    document.querySelectorAll(".cell.blank").forEach(c=>c.onclick=()=>{
+      const z=+c.dataset.z;
+      if(z===e.z){ if(tries===0){score++;mark(e.z,true)} placed.add(z); beep("good"); k++; tries=0; show(); }
+      else { tries++; if(tries===1){mark(e.z,false);wrongs.push(e.z)} c.classList.add("miss"); beep("bad");
+        const w=byZ(z); $("#fb").innerHTML=`That spot is <b>${w.sym}</b>. Look for ${e.sym}: Period ${e.period}${e.group?", "+GCSE_GROUP(e.group):""}`;
+        if(tries>=3){ document.querySelector(`.cell[data-z="${e.z}"]`).style.outline="3px solid var(--accent)"; }
+        setTimeout(()=>c.classList.remove("miss"),600);
+      }
+    });
+  };
+  show();
+}
+
+/* ============ TEST (typed, no timer) ============ */
+function test(i){
+  const st=STAGES[i]; const n=st.boss?30:Math.min(15,st.pool.length+5);
+  let zs=shuffle(st.pool); while(zs.length<n) zs=zs.concat(shuffle(st.pool)); zs=zs.slice(0,n);
+  const qs=zs.map(z=>{const e=byZ(z);const t=Math.floor(Math.random()*3);
+    if(st.groupMode && Math.random()<.35) return {z,label:`Which group number is <b>${e.name}</b> in? (1, 2, 7 or 0)`,main:e.sym,check:a=>norm(a).replace("group","")===GCSE_GROUP(e.group).replace("Group ",""),answer:GCSE_GROUP(e.group)};
+    if(t===0) return {z,label:"Type the symbol for",main:e.name,check:a=>norm(a)===e.sym.toLowerCase(),answer:e.sym};
+    if(t===1) return {z,label:"Type the name of",main:e.sym,check:a=>sameName(a,e.name),answer:e.name};
+    return {z,label:"Type the symbol of element number",main:e.z,check:a=>norm(a)===e.sym.toLowerCase(),answer:e.sym};
+  });
+  let k=0,score=0,wrongs=[],log=[];
+  const show=()=>{
+    if(k>=qs.length) return finish();
+    const q=qs[k];
+    app.innerHTML=`
+    <div class="top"><button class="back" id="quit">✕</button><b>📝 Test · Stage ${st.id}</b><span class="muted">${k+1}/${qs.length}</span></div>
+    <div class="bar" style="margin-bottom:14px"><i style="width:${k/qs.length*100}%"></i></div>
+    <div class="q"><div class="label">${q.label}</div><div class="main ${String(q.main).length<=3?"sym":""}">${q.main}</div></div>
+    <form class="typein" id="f"><input id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="your answer"><button>OK</button></form>
+    <div class="feedback" id="fb"></div>
+    <div class="muted small" style="text-align:center;margin-top:8px">No timer. No hints. Just you! 💪</div>`;
+    $("#quit").onclick=()=>{if(confirmQuit()) stageView(i)};
+    const inp=$("#ans"); setTimeout(()=>inp.focus(),50); let done=false;
+    $("#f").onsubmit=ev=>{ev.preventDefault(); if(done){k++;return show()} if(!inp.value.trim()) return;
+      done=true; const ok=q.check(inp.value); mark(q.z,ok); log.push({z:q.z,ok,given:inp.value.trim(),answer:q.answer});
+      if(ok){score++;beep("good");$("#fb").innerHTML=`<b style="color:var(--good)">✓ Correct!</b> ${q.answer}`}
+      else{wrongs.push(q.z);beep("bad");$("#fb").innerHTML=`<b style="color:var(--bad)">✗</b> Answer: <b>${q.answer}</b>`}
+      inp.disabled=true; setTimeout(()=>{k++;show()},ok?800:1800);
+    };
+  };
+  const finish=()=>{
+    const pct=Math.round(score/qs.length*100); const xp=score*12; S.xp+=xp; touchStreak();
+    const s=pct===100?3:pct>=80?2:pct>=60?1:0; let msg="";
+    if(s>(S.stars[st.id]||0)){S.stars[st.id]=s;msg=s===3?"⭐⭐⭐ Stage mastered!":"New stars!"}
+    S.history.unshift({d:new Date().toISOString(),stage:st.id,title:st.title,score,total:qs.length});
+    S.history=S.history.slice(0,200); save(); beep(pct>=60?"win":"click");
+    resultScreen({title:`Test · Stage ${st.id}`,pct,score,total:qs.length,xp,wrongs,starMsg:msg,stars:S.stars[st.id]||0,again:()=>test(i),exit:()=>stageView(i)});
+  };
+  show();
+}
+const confirmQuit=()=>window.confirm("Stop the test? It won't be saved.");
+
+/* ============ MY TABLE ============ */
+function tableView(){
+  const spec={rows:[1,2,3,4,5,6,7,8,9,10],cols:range(1,18)};
+  app.innerHTML=`
+  <div class="top"><button class="back" onclick="home()">← Home</button><b>🧪 My Table</b><span class="muted small">${masteredCount()}/118</span></div>
+  <div class="legend"><span><i class="m0"></i>new</span><span><i class="m1"></i>shaky</span><span><i class="m2"></i>learning</span><span><i class="m3"></i>getting there</span><span><i class="m4"></i>mastered</span><span><i class="m5"></i>locked in</span></div>
+  <div style="overflow-x:auto">${renderGrid(spec,e=>`<div class="cell m${S.m[e.z]?mget(e.z).b:0}" onclick="detail(${e.z})"><span class="zz">${e.z}</span>${e.sym}</div>`)}</div>
+  <div class="muted small" style="text-align:center">Tap any element. Turn your phone sideways for a bigger table.</div>`;
+}
+function detail(z){
+  const e=byZ(z),m=mget(z);
+  const d=document.createElement("div"); d.className="modal";
+  d.innerHTML=`<div class="card-wrap" style="height:auto"><div class="face c-${e.cat}" style="position:relative;min-height:320px">
+    <div class="z">${e.z}</div><div class="sym">${e.sym}</div><div class="nm">${e.name}</div><div class="ms">${e.mass}</div>
+    <div class="cat">${CAT_NAME[e.cat]}${e.group?" · "+GCSE_GROUP(e.group):""} · Period ${e.period}</div>
+    ${e.hint?`<div class="hint">${e.hint}</div>`:""}
+    <div class="ms" style="margin-top:10px">✅ ${m.c} · ❌ ${m.w}</div></div></div>`;
+  d.onclick=()=>d.remove(); document.body.appendChild(d); speak(e.name);
+}
+
+/* ============ HISTORY / SETTINGS ============ */
+function historyView(){
+  const h=S.history;
+  app.innerHTML=`
+  <div class="top"><button class="back" onclick="home()">← Home</button><b>📈 Test Scores</b><span></span></div>
+  ${h.length?`<div class="list">${h.map(x=>{const p=Math.round(x.score/x.total*100);const d=new Date(x.d);
+    return `<div><span>${d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><span>Stage ${x.stage} · ${x.title}</span><b style="color:${p>=80?"var(--good)":p>=60?"var(--accent)":"var(--bad)"}">${x.score}/${x.total}</b></div>`}).join("")}</div>`
+  :`<div class="tip">No tests yet. Go to a stage and tap <b>📝 Test</b> to check what you remember!</div>`}`;
+}
+function settings(){
+  app.innerHTML=`
+  <div class="top"><button class="back" onclick="home()">← Home</button><b>⚙️ Settings</b><span></span></div>
+  <div class="list">
+   <div><span>Sound</span><button class="back" id="snd">${S.sound?"🔊 On":"🔇 Off"}</button></div>
+   <div><span>Sessions played</span><b>${S.sessions}</b></div>
+   <div><span>Total XP</span><b>${S.xp}</b></div>
+  </div>
+  <div class="tip">📱 <b>Add to Home Screen</b>: in Safari tap Share → “Add to Home Screen”. Then it works offline on the train too.</div>
+  <button class="btn" style="width:100%;margin-top:20px;background:#5a1f2b" id="rst">Reset all progress</button>
+  <div class="foot"><a class="link" href="../">← YSchool</a></div>`;
+  $("#snd").onclick=()=>{S.sound=!S.sound;save();settings()};
+  $("#rst").onclick=()=>{if(confirm("Delete ALL progress? This can't be undone.")){localStorage.removeItem(KEY);S=load();home()}};
+}
+
+/* ============ START ============ */
+home();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
