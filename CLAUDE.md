@@ -7,28 +7,26 @@ use football-card collecting as the reward system. He studies in the UK (KS3/GCS
 app UI is **English with British spelling** (Aluminium, Caesium, Sulfur). DJ talks to Claude in Korean.
 
 First subject: **Periodic Table → "Element Quest"**. More subjects are coming later; each one gets
-its own folder next to `periodic-table/`, plus a link in `YSchool/index.html`.
+its own folder next to `periodic-table/`, plus a link in `index.html`.
 
 ## Where it lives
-- Repo: `github.com/ilovecpu/YS` (branch `main`). The repo root is Yeon-Sung's existing football app
-  (`index.html`, `fox.html`, `sw.js`, `manifest.json`). **Don't touch the root files.**
-- Our work: `YSchool/`
+- Repo: `github.com/ilovecpu1000/YSchool` (branch `main`), owned by the **ilovecpu1000** account
+  (ilovecpu1000@gmail.com). The repo root IS YSchool:
   - `index.html`: YSchool hub (subject list)
   - `README.md`: user-facing description
   - `periodic-table/index.html`: the whole app (single file: HTML + CSS + JS, no build, no dependencies)
   - `periodic-table/manifest.json`, `sw.js`: PWA, works offline (cache name `ys-elements-v1`;
     bump it when you change files)
   - `periodic-table/icon-192.png`, `icon-512.png`
-- Planned phone URL: `https://ilovecpu.github.io/YS/YSchool/periodic-table/`
+- Phone URL: `https://ilovecpu1000.github.io/YSchool/periodic-table/` (GitHub Pages, `main` / root)
+- History: first built inside `ilovecpu/YS/YSchool/` (a different, older account that also hosts
+  Yeon-Sung's football app at its root). Moved here on 2026-11-28 with history kept
+  (`git subtree split`). The old copy at `ilovecpu/YS/YSchool/` is no longer the live one.
 
 ## Open issues / TODO
-1. **GitHub account.** DJ said to use the account registered with **ilovecpu1000@gmail.com** /
-   "ilovecpu1000". The cloud session could only reach the `ilovecpu` account, so the work went to
-   `ilovecpu/YS` (commit email is set to ilovecpu1000@gmail.com). Confirm with DJ whether
-   `ilovecpu` IS his ilovecpu1000 account. If it's a different account, create a `YSchool` repo there
-   and move the `YSchool/` folder into it (the folder becomes the repo root).
-2. **GitHub Pages** probably isn't enabled on `ilovecpu/YS` (the URL returned an error). Enable it under
-   Settings → Pages → Deploy from branch → `main` / `(root)`, then check the URL on a phone.
+1. Check the phone URL on Yeon-Sung's phone and re-add it to the Home Screen (the old
+   `ilovecpu.github.io/YS/...` install keeps its own progress; progress does not carry over between URLs).
+2. Decide whether to delete `YSchool/` from `ilovecpu/YS` (ask DJ first).
 3. Next subjects: wait for DJ to say which ones. Reuse the same pattern (stages, quiz/test,
    spaced repetition, football cards and pack opening).
 
@@ -58,10 +56,10 @@ its own folder next to `periodic-table/`, plus a link in `YSchool/index.html`.
   The album is `album(filter)`. The card detail popup is `detail(z)`.
 
 ## How to test
-Serve the folder (`cd YSchool && python3 -m http.server 8765`) and open
+Serve the folder (`python3 -m http.server 8765` in the repo root) and open
 `http://localhost:8765/periodic-table/` at a phone-size viewport (390×844). It was checked with
 Playwright + headless Chrome: home, learn, quiz → pack → results, place, test, album, with no JS errors.
 Keep it a single file, mobile-first, offline-capable, and free of external libraries or fonts.
 
 ## Commits
-Commit as `ilovecpu` / `ilovecpu1000@gmail.com`. Only touch files inside `YSchool/`.
+Commit as `ilovecpu1000` / `ilovecpu1000@gmail.com`.

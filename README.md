@@ -2,6 +2,8 @@
 
 Learning games for Yeon-Sung — made to play on the phone on the morning train.
 
+📱 Play: https://ilovecpu1000.github.io/YSchool/
+
 | Subject | Folder | What it does |
 |---|---|---|
 | ⚗️ Periodic Table | [`periodic-table/`](periodic-table/) | **Element Quest** — learn all 118 elements with flip cards, quick quizzes, a "place it in the table" game and typed tests |
@@ -17,4 +19,4 @@ Learning games for Yeon-Sung — made to play on the phone on the morning train.
 - Works **offline** once opened (add it to the Home Screen). Progress is saved on the phone.
 
 ## Adding a new subject
-Make a new folder next to `periodic-table/` (e.g. `times-tables/`) and add a link in `YSchool/index.html`.
+Make a new folder next to `periodic-table/` (e.g. `times-tables/`) and add a link in `index.html`.
