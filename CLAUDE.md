@@ -10,17 +10,18 @@ First subject: **Periodic Table → "Element Quest"**. More subjects are coming 
 its own folder next to `periodic-table/`, plus a link in `index.html`.
 
 ## Where it lives
-- Repo: `github.com/ilovecpu1000/YSchool` (branch `main`), owned by the **ilovecpu1000** account
-  (ilovecpu1000@gmail.com). The repo root IS YSchool:
+- Repo: `github.com/ilovecpu/YSchool` (branch `main`), owned by DJ's **ilovecpu** account.
+  The repo root IS YSchool:
   - `index.html`: YSchool hub (subject list)
   - `README.md`: user-facing description
   - `periodic-table/index.html`: the whole app (single file: HTML + CSS + JS, no build, no dependencies)
   - `periodic-table/manifest.json`, `sw.js`: PWA, works offline (cache name `ys-elements-v1`;
     bump it when you change files)
   - `periodic-table/icon-192.png`, `icon-512.png`
-- Phone URL: `https://ilovecpu1000.github.io/YSchool/periodic-table/` (GitHub Pages, `main` / root)
-- History: first built inside `ilovecpu/YS/YSchool/` (a different, older account that also hosts
-  Yeon-Sung's football app at its root). Moved here on 2026-11-28 with history kept
+- Phone URL: `https://ilovecpu.github.io/YSchool/periodic-table/` (GitHub Pages, `main` / root)
+- History: first built inside `ilovecpu/YS/YSchool/` (the repo whose root is
+  Yeon-Sung's football app). `ilovecpu1000` is a separate account (Yeon-Sung's: football, fox, chess…);
+  DJ chose to keep YSchool on `ilovecpu`. Moved here on 2026-11-28 with history kept
   (`git subtree split`). The old copy at `ilovecpu/YS/YSchool/` is no longer the live one.
 
 ## Open issues / TODO
@@ -62,4 +63,4 @@ Playwright + headless Chrome: home, learn, quiz → pack → results, place, tes
 Keep it a single file, mobile-first, offline-capable, and free of external libraries or fonts.
 
 ## Commits
-Commit as `ilovecpu1000` / `ilovecpu1000@gmail.com`.
+Commit as `ilovecpu` / `ilovecpu100@gmail.com`.

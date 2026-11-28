@@ -2,7 +2,7 @@
 
 Learning games for Yeon-Sung — made to play on the phone on the morning train.
 
-📱 Play: https://ilovecpu1000.github.io/YSchool/
+📱 Play: https://ilovecpu.github.io/YSchool/
 
 | Subject | Folder | What it does |
 |---|---|---|
