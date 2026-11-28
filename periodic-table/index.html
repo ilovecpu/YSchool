@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Elements">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="../ys-sync.js"></script>
 <meta name="theme-color" content="#14213d">
 <style>
 :root{
@@ -256,7 +257,11 @@ function fcHTML(e,w=170,force){
 function fcBack(w,txt="?"){return `<div class="fc t-none" style="--w:${w}px"><div class="rt"><b>YS</b></div><div class="q2">${txt}</div></div>`}
 function fcFlip(front,back,w){return `<div class="fc-wrap" style="width:${w}px;height:${w*1.5}px"><div class="fc-in"><div class="side">${front}</div><div class="side b">${back}</div></div></div>`}
 let SESSION={before:{},ok:new Set()};
-const startSession=()=>{SESSION={before:{},ok:new Set()}};
+const startSession=(mode,stage)=>{SESSION={before:{},ok:new Set(),t0:Date.now(),mode,stage:stage||null}};
+const secsSince=t0=>Math.round((Date.now()-(t0||Date.now()))/1000);
+function syncGame(d){ if(!window.YSync) return; const w=[...new Set(d.wrongs||[])].map(z=>byZ(z).sym);
+  YSync.log("game",{mode:SESSION.mode,stage:SESSION.stage,title:d.title,score:d.score,total:d.total,pct:d.total?Math.round(d.score/d.total*100):0,
+   secs:secsSince(SESSION.t0),xp:d.xp||0,done:d.done!==false,extra:{wrong:w,mastered:masteredCount(),streak:S.streak,xpTotal:S.xp,stars:d.stars}}); }
 
 function mark(z,ok){
   if(!(z in SESSION.before)) SESSION.before[z]=tierOf(z);
@@ -351,18 +356,21 @@ function stageView(i){
 /* ============ LEARN (flashcards) ============ */
 function learn(i){
   const st=STAGES[i]; let list=st.pool.slice(), k=0; const W=Math.min(230,innerWidth-120);
+  const t0=Date.now(); let seen=0;
+  const leave=done=>{ if(window.YSync&&seen>0) YSync.log("learn",{mode:"learn",stage:st.id,title:`Stage ${st.id} · Learn`,score:seen,total:list.length,secs:secsSince(t0),done}); stageView(i); };
   const show=()=>{
     const e=byZ(list[k]);
     app.innerHTML=`
-    <div class="top"><button class="back" onclick="stageView(${i})">← Back</button><span class="muted">${k+1} / ${list.length}</span></div>
+    <div class="top"><button class="back" id="lback">← Back</button><span class="muted">${k+1} / ${list.length}</span></div>
     <div class="tip">💡 ${st.tip}</div>
     <div id="card">${fcFlip(fcBack(W,`<span style="font-size:.55em;color:#fff">${e.sym}</span><div style="font-size:.18em;margin-top:.3em">Who is it? Tap!</div>`),fcHTML(e,W),W)}</div>
     <div class="feedback" id="why" style="visibility:hidden"><b>${e.name}</b> · ${CAT_NAME[e.cat]}${e.group?" · "+GCSE_GROUP(e.group):""} · Period ${e.period}<br>
       ${e.hint?`💡 ${e.hint}<br>`:""}<span class="muted">⚽ ${POS[e.cat]}: ${POS_WHY[POS[e.cat]]}</span></div>
     <div class="row"><button class="btn" id="prev">◀ Prev</button><button class="btn" onclick="speak('${e.name}')">🔊 Say it</button><button class="btn primary" id="next">${k<list.length-1?"Next ▶":"Done ✓"}</button></div>`;
     $("#card").onclick=()=>{const f=$("#card .fc-in");f.classList.toggle("flip");$("#why").style.visibility=f.classList.contains("flip")?"visible":"hidden"};
+    seen=Math.max(seen,k+1); $("#lback").onclick=()=>leave(false);
     $("#prev").onclick=()=>{if(k>0){k--;show()}};
-    $("#next").onclick=()=>{ if(k<list.length-1){k++;show()} else { touchStreak(); stageView(i);} };
+    $("#next").onclick=()=>{ if(k<list.length-1){k++;show()} else { touchStreak(); leave(true);} };
   };
   show();
 }
@@ -416,7 +424,7 @@ function quiz(i){
   runQuiz({title:`Stage ${st.id} Quiz`,zs,stage:st,stageIdx:i,onExit:()=>stageView(i)});
 }
 function runQuiz(cfg){
-  startSession(); let k=0,score=0,combo=0,bestCombo=0,xp=0,wrongs=[];
+  startSession(cfg.stage?"quiz":"train",cfg.stage?cfg.stage.id:null); let k=0,score=0,combo=0,bestCombo=0,xp=0,wrongs=[];
   const qs=cfg.zs.map(z=>makeQ(z,cfg.stage));
   const TIME=10000;
   const show=()=>{
@@ -430,7 +438,7 @@ function runQuiz(cfg){
     <div class="q" id="qbox"><div class="label">${q.label}</div><div class="main ${q.mainSym?"sym":""}">${q.main}</div></div>
     <div class="opts">${q.opts.map(o=>`<button class="opt">${o}</button>`).join("")}</div>
     <div class="feedback" id="fb"></div>`;
-    $("#quit").onclick=()=>{stopTimer();cfg.onExit()};
+    $("#quit").onclick=()=>{stopTimer();if(k>0)syncGame({title:cfg.title,score,total:k,xp,wrongs,done:false});cfg.onExit()};
     const t0=Date.now(); let done=false;
     timerId=setInterval(()=>{const left=1-(Date.now()-t0)/TIME;const b=$("#tbar");if(b){b.style.width=Math.max(0,left*100)+"%";b.style.background=left<.3?"var(--bad)":left<.6?"var(--accent)":"var(--good)"}
       if(left<=0){stopTimer();}},100);
@@ -486,7 +494,7 @@ function openPack(then){
   $("#cont").onclick=then;
 }
 
-function resultScreen(r){ openPack(()=>resultNow(r)); }
+function resultScreen(r){ syncGame(r); openPack(()=>resultNow(r)); }
 function resultNow(r){
   const emoji=r.pct===100?"🏆":r.pct>=80?"🎉":r.pct>=60?"👍":"💪";
   const wr=[...new Set(r.wrongs)].map(byZ);
@@ -520,7 +528,7 @@ function renderGrid(spec,cellFn){
 function place(i){
   const st=STAGES[i]; const zs=pick(st.pool,Math.min(10,st.pool.length));
   const spec=gridSpec(st.pool);
-  startSession(); const placed=new Set(); let k=0,score=0,tries=0,wrongs=[];
+  startSession("place",st.id); const placed=new Set(); let k=0,score=0,tries=0,wrongs=[];
   const show=()=>{
     if(k>=zs.length){
       const pct=Math.round(score/zs.length*100); const xp=score*8; S.xp+=xp; touchStreak();
@@ -562,7 +570,7 @@ function test(i){
     if(t===1) return {z,label:"Type the name of",main:e.sym,check:a=>sameName(a,e.name),answer:e.name};
     return {z,label:"Type the symbol of element number",main:e.z,check:a=>norm(a)===e.sym.toLowerCase(),answer:e.sym};
   });
-  startSession(); let k=0,score=0,wrongs=[],log=[];
+  startSession("test",st.id); let k=0,score=0,wrongs=[],log=[];
   const show=()=>{
     if(k>=qs.length) return finish();
     const q=qs[k];
@@ -573,7 +581,7 @@ function test(i){
     <form class="typein" id="f"><input id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="your answer"><button>OK</button></form>
     <div class="feedback" id="fb"></div>
     <div class="muted small" style="text-align:center;margin-top:8px">No timer. No hints. Just you! 💪</div>`;
-    $("#quit").onclick=()=>{if(confirmQuit()) stageView(i)};
+    $("#quit").onclick=()=>{if(confirmQuit()){if(k>0)syncGame({title:`Test · Stage ${st.id}`,score,total:k,wrongs,done:false});stageView(i)}};
     const inp=$("#ans"); setTimeout(()=>inp.focus(),50); let done=false;
     $("#f").onsubmit=ev=>{ev.preventDefault(); if(done){k++;return show()} if(!inp.value.trim()) return;
       done=true; const ok=q.check(inp.value); mark(q.z,ok); log.push({z:q.z,ok,given:inp.value.trim(),answer:q.answer});
@@ -663,6 +671,7 @@ function settings(){
 }
 
 /* ============ START ============ */
+if(window.YSync){YSync.app={app:"element-quest",subject:"Periodic Table"};YSync.opened();}
 home();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

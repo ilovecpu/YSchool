@@ -1,6 +1,6 @@
 // Offline cache so the app works on the train without signal
-const CACHE = 'ys-elements-v1';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'ys-elements-v2';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', '../ys-sync.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ys-elements') && k !== CACHE).map(k => caches.delete(k))))
